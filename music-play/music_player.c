@@ -458,6 +458,45 @@ void shuffleQueue(Queue* queue) {
     printf("播放队列已随机打乱！\n");
 }
 
+// 主菜单
+void showMainMenu() {
+    printf("\n========== 音乐播放器 ==========\n");
+    printf("1. 歌曲管理\n");
+    printf("2. 播放队列管理\n");
+    printf("3. 播放历史查看\n");
+    printf("4. 播放歌曲（从队列中播放）\n");
+    printf("5. 随机播放（从歌曲列表中随机选择）\n");
+    printf("0. 退出程序\n");
+    printf("================================\n");
+    printf("请选择操作：");
+}
+
+// 歌曲管理子菜单
+void showSongMenu() {
+    printf("\n========== 歌曲管理 ==========\n");
+    printf("1. 添加歌曲\n");
+    printf("2. 删除歌曲\n");
+    printf("3. 修改歌曲\n");
+    printf("4. 查询歌曲\n");
+    printf("5. 显示所有歌曲\n");
+    printf("6. 按名称排序\n");
+    printf("0. 返回主菜单\n");
+    printf("================================\n");
+    printf("请选择操作：");
+}
+
+// 播放队列管理子菜单
+void showQueueMenu() {
+    printf("\n========== 播放队列管理 ==========\n");
+    printf("1. 添加歌曲到播放队列\n");
+    printf("2. 显示播放队列\n");
+    printf("3. 清空播放队列\n");
+    printf("4. 随机打乱播放队列\n");
+    printf("0. 返回主菜单\n");
+    printf("================================\n");
+    printf("请选择操作：");
+}
+
 int main(void)
 {
     return 0;
