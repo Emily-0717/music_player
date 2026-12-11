@@ -369,6 +369,95 @@ void clearStack(Stack* stack) {
 }
 
 
+// 输入歌曲信息
+Song inputSong() {
+    Song song;
+    printf("请输入歌曲名称：");
+    fgets(song.name, sizeof(song.name), stdin);
+    song.name[strcspn(song.name, "\n")] = 0;
+
+    printf("请输入歌手：");
+    fgets(song.artist, sizeof(song.artist), stdin);
+    song.artist[strcspn(song.artist, "\n")] = 0;
+
+    printf("请输入专辑：");
+    fgets(song.album, sizeof(song.album), stdin);
+    song.album[strcspn(song.album, "\n")] = 0;
+
+    return song;
+}
+
+// 获取链表长度
+int getListLength(ListNode* head) {
+    int count = 0;
+    ListNode* current = head;
+    while (current != NULL) {
+        count++;
+        current = current->next;
+    }
+    return count;
+}
+
+// 随机打乱播放队列（洗牌算法 - Fisher-Yates算法）
+void shuffleQueue(Queue* queue) {
+    if (queue->front == NULL || queue->size <= 1) {
+        printf("播放队列为空或只有一首歌曲，无需打乱！\n");
+        return;
+    }
+
+    // 将队列转换为数组（方便随机打乱）
+    int size = queue->size;
+    Song* songs = (Song*)malloc(size * sizeof(Song));
+    if (songs == NULL) {
+        printf("内存分配失败！\n");
+        return;
+    }
+
+    // 将队列中的歌曲复制到数组
+    QueueNode* current = queue->front;
+    for (int i = 0; i < size; i++) {
+        songs[i] = current->song;
+        current = current->next;
+    }
+
+    // Fisher-Yates洗牌算法：从后往前，每个位置与前面的随机位置交换
+    for (int i = size - 1; i > 0; i--) {
+        // 生成0到i之间的随机索引
+        int j = rand() % (i + 1);
+
+        // 交换songs[i]和songs[j]
+        Song temp = songs[i];
+        songs[i] = songs[j];
+        songs[j] = temp;
+    }
+
+    // 清空原队列
+    clearQueue(queue);
+
+    // 将打乱后的歌曲重新入队（静默模式，不打印消息）
+    for (int i = 0; i < size; i++) {
+        QueueNode* newNode = (QueueNode*)malloc(sizeof(QueueNode));
+        if (newNode == NULL) {
+            printf("内存分配失败！\n");
+            free(songs);
+            return;
+        }
+        newNode->song = songs[i];
+        newNode->next = NULL;
+
+        if (queue->rear == NULL) {
+            queue->front = queue->rear = newNode;
+        } else {
+            queue->rear->next = newNode;
+            queue->rear = newNode;
+        }
+        queue->size++;
+    }
+
+    free(songs);
+    printf("播放队列已随机打乱！\n");
+}
+
 int main(void)
 {
     return 0;
