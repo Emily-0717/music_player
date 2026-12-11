@@ -497,7 +497,206 @@ void showQueueMenu() {
     printf("请选择操作：");
 }
 
+// 清空输入缓冲区（丢弃本行剩余字符，直到换行或文件结束）
+void clearInputBuffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+        ;
+    }
+}
+
+// 读取一个整数选项。输入非法时返回 -1，避免 scanf 把字符留在缓冲区里
+int readChoice() {
+    int value;
+    if (scanf("%d", &value) != 1) {
+        clearInputBuffer();
+        return -1;
+    }
+    clearInputBuffer();
+    return value;
+}
+
+// 打印单首歌曲
+void printSong(const Song* song) {
+    printf("  名称：%s\n", song->name);
+    printf("  歌手：%s\n", song->artist);
+    printf("  专辑：%s\n", song->album);
+}
+
+// 从歌曲列表中随机取一首，成功返回1，列表为空返回0
+int getRandomSong(ListNode* head, Song* song) {
+    int length = getListLength(head);
+    if (length == 0) {
+        return 0;
+    }
+    int target = rand() % length;
+    ListNode* current = head;
+    for (int i = 0; i < target; i++) {
+        current = current->next;
+    }
+    *song = current->song;
+    return 1;
+}
+
 int main(void)
 {
+    // 1. 声明变量
+    ListNode* songList = NULL;  // 歌曲列表（链表）
+    Queue playQueue;            // 播放队列
+    Stack playHistory;          // 播放历史
+
+    // 2. 初始化
+    initQueue(&playQueue);
+    initStack(&playHistory);
+    srand((unsigned int)time(NULL));  // 初始化随机数种子
+
+    // 3. 变量声明
+    int choice, subChoice;
+    char name[MAX_NAME_LEN];
+    Song song;
+
+    printf("欢迎使用音乐播放器！\n");
+
+    // 4. 主循环
+    while (1)
+    {
+        showMainMenu();
+        choice = readChoice();
+
+        switch (choice)
+        {
+        case 1:  // 歌曲管理
+            while (1)
+            {
+                showSongMenu();
+                subChoice = readChoice();
+                if (subChoice == 0) break;  // 返回主菜单
+
+                switch (subChoice)
+                {
+                case 1:  // 添加歌曲
+                    song = inputSong();
+                    addSongToList(&songList, song);
+                    break;
+                case 2:  // 删除歌曲
+                    printf("请输入要删除的歌曲名称：");
+                    fgets(name, sizeof(name), stdin);
+                    name[strcspn(name, "\n")] = 0;
+                    deleteSongFromList(&songList, name);
+                    break;
+                case 3:  // 修改歌曲
+                    printf("请输入要修改的歌曲名称：");
+                    fgets(name, sizeof(name), stdin);
+                    name[strcspn(name, "\n")] = 0;
+                    modifySongInList(songList, name);
+                    break;
+                case 4:  // 查询歌曲
+                    printf("请输入要查询的歌曲名称：");
+                    fgets(name, sizeof(name), stdin);
+                    name[strcspn(name, "\n")] = 0;
+                    {
+                        ListNode* found = findSongInList(songList, name);
+                        if (found != NULL) {
+                            printf("\n找到歌曲：\n");
+                            printSong(&found->song);
+                        } else {
+                            printf("未找到歌曲 \"%s\"！\n", name);
+                        }
+                    }
+                    break;
+                case 5:  // 显示所有歌曲
+                    displayAllSongs(songList);
+                    break;
+                case 6:  // 按名称排序
+                    sortSongsByName(&songList);
+                    break;
+                default:
+                    printf("无效的选择，请重新输入！\n");
+                }
+            }
+            break;
+
+        case 2:  // 播放队列管理
+            while (1)
+            {
+                showQueueMenu();
+                subChoice = readChoice();
+                if (subChoice == 0) break;  // 返回主菜单
+
+                switch (subChoice)
+                {
+                case 1:  // 添加歌曲到播放队列
+                    printf("请输入要添加到播放队列的歌曲名称：");
+                    fgets(name, sizeof(name), stdin);
+                    name[strcspn(name, "\n")] = 0;
+                    {
+                        ListNode* found = findSongInList(songList, name);
+                        if (found != NULL) {
+                            enqueue(&playQueue, found->song);
+                        } else {
+                            printf("未找到歌曲 \"%s\"！请先在歌曲管理中添加该歌曲。\n", name);
+                        }
+                    }
+                    break;
+                case 2:  // 显示播放队列
+                    displayQueue(&playQueue);
+                    break;
+                case 3:  // 清空播放队列
+                    clearQueue(&playQueue);
+                    printf("播放队列已清空！\n");
+                    break;
+                case 4:  // 随机打乱播放队列
+                    shuffleQueue(&playQueue);
+                    break;
+                default:
+                    printf("无效的选择，请重新输入！\n");
+                }
+            }
+            break;
+
+        case 3:  // 播放历史查看
+            displayStack(&playHistory);
+            break;
+
+        case 4:  // 播放歌曲（从队列中播放）
+            if (dequeue(&playQueue, &song)) {
+                printf("\n正在播放：\n");
+                printSong(&song);
+                printf("播放完成！\n");
+                // 将播放的歌曲加入历史记录
+                push(&playHistory, song);
+            }
+            break;
+
+        case 5:  // 随机播放（从歌曲列表中随机选择）
+            if (getRandomSong(songList, &song)) {
+                printf("\n正在随机播放：\n");
+                printSong(&song);
+                printf("播放完成！\n");
+                push(&playHistory, song);
+            } else {
+                printf("歌曲列表为空，请先在歌曲管理中添加歌曲！\n");
+            }
+            break;
+
+        case 0:  // 退出程序
+            printf("感谢使用，再见！\n");
+            // 释放链表内存
+            while (songList != NULL) {
+                ListNode* temp = songList;
+                songList = songList->next;
+                free(temp);
+            }
+            // 释放队列内存
+            clearQueue(&playQueue);
+            // 释放栈内存
+            clearStack(&playHistory);
+            return 0;
+
+        default:
+            printf("无效的选择，请重新输入！\n");
+        }
+    }
+
     return 0;
 }
